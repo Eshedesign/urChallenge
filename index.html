@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plano Quest</title>
+<meta name="claude:search" content="A random house design challenge generator for apps such as Planner 5D or Home Planner. Tap a button to get a style, colours, size in square metres, rooms, limits and must-haves, shown on a blueprint-style sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f7f4;--ink:#22271f;--line:#d9dbd3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181b17;--ink:#eceee7;--line:#353a32}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#181b17;--ink:#eceee7;--line:#353a32}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 1rem/1.5 Jost,system-ui,sans-serif;text-align:left}
+main{max-width:28rem;margin:auto;padding:2.5rem 1.5rem}
+h1,#area{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}
+h1{font-size:1.6rem;margin:0 0 2rem}
+#area{font-size:4.5rem;line-height:1;margin-bottom:1.5rem}
+p{margin:0;padding:.75rem 0;border-top:1px solid var(--line)}
+button{margin-top:2rem;padding:.9rem 2.5rem;font:400 1rem Jost,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:2rem;cursor:pointer}
+p[role=button]::after{content:"↻";float:right;font-size:1.3rem;margin-left:.75rem}
+.sheet{border:1px solid var(--line);border-radius:12rem 12rem 1rem 1rem;padding:3.5rem 1.5rem 1.5rem;background:color-mix(in srgb,var(--accent,#8a9a7b) 12%,transparent)}
+.sheet h1,#area{text-align:center}
+#area{color:var(--accent,#71845f)}
+button{background:var(--accent,#56684a);color:#fff}
+#book>div{border-radius:1rem;box-shadow:0 4px 14px #0000001a}
+#book>div{background-color:var(--page);color:var(--pen)}
+#book.lined>div{background-image:linear-gradient(#0000 95%,#8884 95%);background-size:100% 1.5rem}
+#book.polaroid>div{padding:.75rem .75rem 2.5rem!important;border-radius:2px;transform:rotate(-1.5deg);text-align:center}
+#book.polaroid>div:nth-child(even){transform:rotate(1.5deg)}
+</style>
+</head>
+<body>
+<main>
+<div style="font:500 2.4rem 'Cormorant Garamond',Georgia,serif;text-align:center;margin-bottom:1.5rem">Plano Quest</div>
+<div class="sheet" aria-live="polite">
+<h1>Your house challenge</h1>
+<div id="area"></div>
+<div id="out"></div>
+</div>
+<p style="border:0"><label>Design <select id="room" style="font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:2rem;padding:.4rem 1rem"><option value="">Whole house</option><option>Bedroom</option><option>Kitchen</option><option>Bathroom</option><option>Living room</option><option>Home office</option></select></label></p>
+<p style="border:0;padding:0"><label>Level <select id="level" style="font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:2rem;padding:.4rem 1rem"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label></p>
+<p style="border:0"><small>Tap ↻ to re-roll a rule.</small></p>
+<button id="go" hidden>Skip challenge</button>
+</main>
+<script>
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const num=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const two=a=>{const x=pick(a);return[x,pick(a.filter(y=>y!==x))]};
+let cur=[];
+function make(only){
+const level=document.getElementById("level").value;
+const rooms=level==="Easy"?num(3,4):level==="Hard"?num(6,8):num(4,6),floors=num(1,rooms>4?3:2);
+const area=rooms*num(14,24);
+const m=two(["a reading nook","a home office corner","an outdoor seating area","an indoor plant corner","a walk-in wardrobe","a game corner","a breakfast bar","an art studio corner","a fireplace","a window seat"]);
+const lines=[
+"Style: "+pick(["modern farmhouse","Scandinavian cabin","English cottage","Japanese minimalist","industrial loft","Mediterranean villa","art deco","mid-century modern","beach house","gothic"]),
+"Colours: "+pick(["sage, cream and terracotta","navy, white and mustard","black, green and orange","blush, grey and gold","teal, wood and white","burgundy, beige and black","lilac, white and silver"]),
+floors+(floors>1?" floors":" floor")+" and "+rooms+" rooms",
+"Lives here: "+pick(["1 person","2 people","2 people and a cat","3 people and a dog","a family of 4"]),
+"Exactly "+num(rooms*6,rooms*10)+" furniture and decor items",
+"Disadvantage: "+pick(["no hallways","one bedroom has no window","only one bathroom","no rugs","no white furniture","the kitchen and living room share one room","only one outside door"]),
+"Must include: "+m[0]+" and "+m[1]
+];
+const R={"Bedroom":[9,22,["a reading nook","a vanity table","a window seat","a desk"],["no white furniture","the bed can't touch a side wall","only one window"]],"Kitchen":[8,22,["a breakfast bar","open shelves","a herb corner","a dining spot"],["no upper cabinets","only one window","no white cabinets"]],"Bathroom":[4,12,["a bathtub","plants","a large mirror","open towel storage"],["no window","no white tiles","no bathtub and shower combined"]],"Living room":[15,35,["a fireplace","a bookshelf","a plant corner","a game corner"],["no TV","only one sofa","no rugs"]],"Home office":[6,16,["a reading chair","wall shelves","a pinboard","a plant corner"],["no overhead light","only one window","no black furniture"]]};
+const name=document.getElementById("room").value;
+let size=area;
+if(name){const[a,b,must,bad]=R[name];const mid=Math.round((a+b)/2);size=level==="Easy"?num(a,mid):level==="Hard"?num(mid,b):num(a,b);const x=two(must);lines.splice(2,5,"Room: "+name.toLowerCase(),"Exactly "+num(8,20)+" furniture and decor items","Disadvantage: "+pick(bad),"Must include: "+x[0]+" and "+x[1]);}
+document.querySelector("h1").textContent=name?"Your room challenge":"Your house challenge";
+const d=lines.findIndex(t=>t.startsWith("Disadvantage"));
+if(level==="Easy")lines[d]="Disadvantage: none";
+if(level==="Hard")lines[d]="Disadvantages: "+two(name?R[name][3]:["no hallways","one bedroom has no window","only one bathroom","no rugs","no white furniture","only one outside door"]).join(" and ");
+if(only===undefined){cur=lines;document.getElementById("area").textContent=size+" m²";}else cur[only]=lines[only];
+document.getElementById("out").replaceChildren(...cur.map((t,i)=>{const p=document.createElement("p");p.textContent=t;if(i!==2){p.tabIndex=0;p.setAttribute("role","button");p.style.cursor="pointer";p.onclick=()=>make(i);p.onkeydown=e=>{if(e.key==="Enter")make(i)};}return p}));
+}
+document.getElementById("go").onclick=()=>make();
+document.getElementById("room").onchange=()=>make();
+document.getElementById("level").onchange=()=>make();
+make();
+</script>
+<main style="padding-top:0">
+<p id="status" role="status"></p>
+<h1 style="margin-top:2rem">Finished it?</h1>
+<p style="border:0"><label>Your rating <select id="rate" style="font:inherit"><option value="">No rating</option><option>★★★★★</option><option>★★★★☆</option><option>★★★☆☆</option><option>★★☆☆☆</option><option>★☆☆☆☆</option></select></label></p>
+<p style="border:0"><input id="note" placeholder="Your review, saying or thoughts" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem"></p>
+<p style="border:0"><label>Add a screenshot <input id="photo" type="file" accept="image/*"></label></p>
+<button id="done">Finish and collect a star</button>
+<h1 style="margin-top:3rem">My scrapbook</h1>
+<p style="border:0"><input id="bname" placeholder="Name your scrapbook" aria-label="Scrapbook name" style="font:inherit;padding:.4rem;width:100%;box-sizing:border-box"></p>
+<p style="border:0"><label>Page colour <select id="bcol" style="font:inherit"><option value="">Plain</option><option value="#e3ead9">Sage</option><option value="#f8e1e4">Blush</option><option value="#dfe9f5">Sky</option><option value="#f4ead5">Cream</option></select></label> <label>Style <select id="bsty" style="font:inherit"><option value="">Simple</option><option value="lined">Lined journal</option><option value="polaroid">Polaroid</option></select></label></p>
+<div id="book"></div>
+<script>
+(()=>{const ids=["bname","bcol","bsty"],el=i=>document.getElementById(i),head=el("book").parentNode.querySelectorAll("h1")[1];
+let v={};try{v=JSON.parse(localStorage.getItem("bookLook"))||{}}catch(e){}
+const apply=()=>{head.textContent=el("bname").value||"My scrapbook";const b=el("book");b.className=el("bsty").value;b.style.setProperty("--page",el("bcol").value||"transparent");b.style.setProperty("--pen",el("bcol").value?"#22271f":"var(--ink)");};
+ids.forEach(i=>{el(i).value=v[i]||"";el(i).oninput=()=>{v[i]=el(i).value;try{localStorage.setItem("bookLook",JSON.stringify(v))}catch(e){}apply()}});apply();})();
+</script>
+<footer style="margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.85rem"><strong>Disclaimer:</strong> Plano Quest is for fun and creative practice only. Challenges are randomly generated and are not professional architectural or interior design advice. You can create your design in any app or website you like; Plano Quest is not affiliated with any of them. Your scrapbook is saved only in this browser and may be lost if you clear your data.</footer>
+</main>
+<script>
+(()=>{
+const KEY="houseJournal",$=id=>document.getElementById(id),base=make;
+let S=null,ok=true;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const snap=()=>{S.lines=cur.slice();S.area=$("area").textContent};
+const status=m=>{const n=S.book.length,rank=n>=20?"Master designer":n>=10?"Designer":n>=5?"Apprentice":"Beginner";$("status").textContent=(m?m+" ":"")+S.rr+" re-rolls left. "+"\u2605 "+n+", "+rank+".";$("go").disabled=!S.sk;};
+const fresh=()=>{base();S.room=$("room").value;S.level=$("level").value;snap()};
+make=i=>{
+if(!S.rr)return status("No re-rolls left. Finish a challenge to earn one.");
+const r=$("room").value,l=$("level").value;
+$("room").value=S.room;$("level").value=S.level;S.rr--;base(i);snap();
+$("room").value=r;$("level").value=l;save();status();
+};
+const book=()=>$("book").replaceChildren(...S.book.slice().reverse().map(e=>{
+const c=document.createElement("div");c.style.cssText="border:1px solid var(--line);padding:1rem;margin-bottom:1rem";
+if(e.img){const im=new Image();im.src=e.img;im.alt="My design";im.style.maxWidth="100%";c.append(im)}
+[e.date+", "+e.area,e.note,...e.lines].filter(Boolean).forEach(t=>{const d=document.createElement("div");d.textContent=t;c.append(d)});
+const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="margin:.75rem .5rem 0 0;padding:.4rem 1rem";b.onclick=()=>f(b);c.append(b);return b};
+btn("Edit",b=>{b.disabled=true;const i=document.createElement("input");i.value=e.note;i.setAttribute("aria-label","Your review");i.style.cssText="display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:.75rem";c.append(i);btn("Save",()=>{const old=e.note;e.note=i.value;if(!save())e.note=old;book()});i.focus()});
+btn("Delete",b=>{if(b.textContent==="Delete"){b.textContent="Tap again to delete";return}const at=S.book.indexOf(e);S.book.splice(at,1);if(!save())S.book.splice(at,0,e);book();status()});
+return c}));
+const shrink=f=>new Promise(res=>{if(!f)return res("");const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=u});
+if(S&&S.lines){
+$("room").value=S.room;$("level").value=S.level;cur=S.lines.slice();base(-1);$("area").textContent=S.area;
+}else{S={rr:3,sk:2,book:[]};S.room=$("room").value;S.level=$("level").value;snap();save()}
+$("go").onclick=()=>{if(!S.sk)return;S.sk--;fresh();save();status()};
+$("room").onchange=$("level").onchange=()=>status("Your choice applies to the next challenge.");
+$("done").onclick=async()=>{
+$("done").disabled=true;
+const e={date:new Date().toLocaleDateString(),area:S.area,lines:S.lines,note:[$("rate").value,$("note").value].filter(Boolean).join(" "),img:await shrink($("photo").files[0])};
+S.book.push(e);
+let m="Star earned, plus 1 re-roll!";
+if(!save()&&e.img){e.img="";save();m="Saved without the photo, as storage is full."}
+S.rr=Math.min(3,S.rr+1);S.sk=Math.min(2,S.sk+1);fresh();save();book();status(m);
+$("note").value="";$("photo").value="";$("done").disabled=false;
+};
+book();status(ok?"":"This browser can't keep your journal.");
+const mini=document.createElement("div");mini.id="mini";mini.style.cssText="max-width:28rem;margin:auto;padding:1.5rem";
+mini.innerHTML='<h1>Mini challenge</h1><div id="mtext"></div><p style="border:0"><input id="mnote" placeholder="Your review or thoughts" aria-label="Your review" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem"></p><p style="border:0"><label>Add a screenshot <input id="mphoto" type="file" accept="image/*"></label></p><button id="mdone">Finish mini challenge</button><p id="mmsg" role="status" style="border:0"></p>';
+document.body.insertBefore(mini,$("done").closest("main"));
+const any=a=>a[Math.floor(Math.random()*a.length)];
+const miniStyle=()=>"Style: "+any(["modern farmhouse","Scandinavian","English cottage","Japanese minimalist","industrial","beach house","art deco"]);
+const newMini=()=>{S.mini=["Mini: design "+any(["a reading corner","a coffee nook","a study desk area","a cosy bed corner","an entryway","a plant corner","a small balcony"]),miniStyle(),"Colours: "+any(["sage and cream","blush and white","navy and wood","black and orange"])]};
+const showMini=()=>$("mtext").replaceChildren(...S.mini.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));
+if(!S.mini){newMini();save()}S.mini=S.mini.filter(t=>!t.startsWith("Use "));if(!S.mini.some(t=>t.startsWith("Style"))){S.mini.splice(1,0,miniStyle());save()}showMini();
+$("mdone").onclick=async()=>{$("mdone").disabled=true;
+const e={date:new Date().toLocaleDateString(),area:"Mini challenge",lines:S.mini,note:$("mnote").value,img:await shrink($("mphoto").files[0])};
+S.book.push(e);let m="Star earned! Here is your next one.";
+if(!save()&&e.img){e.img="";m="Saved without the photo, as storage is full."}
+S.rr=Math.min(3,S.rr+1);newMini();save();showMini();book();status();$("mmsg").textContent=m;
+$("mnote").value="";$("mphoto").value="";$("mdone").disabled=false};
+const box=document.createElement("div"),msg=document.createElement("p"),dl=document.createElement("button"),up=document.createElement("input"),lab=document.createElement("label");
+dl.textContent="Download backup";up.type="file";up.accept=".json,application/json";up.style.display="block";lab.textContent="Restore from a backup";lab.append(up);msg.setAttribute("role","status");
+dl.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.book)],{type:"application/json"}));a.download="plano-quest-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+up.onchange=async()=>{try{
+const list=JSON.parse(await up.files[0].text());
+if(!Array.isArray(list)||!list.every(e=>e&&Array.isArray(e.lines)&&(!e.img||String(e.img).startsWith("data:image/"))))throw 0;
+const have=new Set(S.book.map(e=>JSON.stringify(e))),old=S.book;
+S.book=old.concat(list.filter(e=>!have.has(JSON.stringify(e))));
+if(!save()){S.book=old;msg.textContent="Not enough storage to restore.";return}
+book();status();msg.textContent="Backup restored.";
+}catch(x){msg.textContent="That file isn't a Plano Quest backup."}up.value=""};
+box.append(dl,lab,msg);const par=$("book").parentNode;par.insertBefore(box,par.querySelector("footer"));
+})();
+</script>
+<script>
+(()=>{
+const mains=document.querySelectorAll("main"),second=mains[1],h=second.querySelectorAll("h1")[1],foot=second.querySelector("footer");
+const mk=(tag,id)=>{const e=document.createElement(tag);e.id=id;return e};
+const work=mk("div","work"),scrap=mk("div","scrap");
+while(second.firstChild!==h)work.append(second.firstChild);
+while(h.nextSibling&&h.nextSibling!==foot)scrap.append(h.nextSibling);
+scrap.prepend(h);second.prepend(work,scrap);
+const nav=mk("nav","tabs");nav.style.cssText="display:flex;justify-content:center;gap:.75rem;padding-top:1rem";
+const show=s=>{mains[0].hidden=work.hidden=s;scrap.hidden=!s;[...nav.children].forEach((b,i)=>{const on=(i===1)===s;b.setAttribute("aria-pressed",on);b.style.opacity=on?1:.55})};
+["Challenge","My scrapbook"].forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="margin:0;padding:.6rem 1.4rem";b.onclick=()=>show(i===1);nav.append(b)});
+document.body.prepend(nav);
+const badges=mk("div","badges");second.insertBefore(badges,foot);
+const award=()=>{let b=[];try{b=JSON.parse(localStorage.getItem("houseJournal")).book}catch(e){}
+const has=x=>b.some(e=>e.lines.some(l=>l.startsWith(x)));
+const list=[["First finish",b.length>=1],["Apprentice: 5 designs",b.length>=5],["Designer: 10 designs",b.length>=10],["Master: 20 designs",b.length>=20],["First room",has("Room:")],["First kitchen",has("Room: kitchen")],["Hard mode hero",has("Disadvantages:")],["Show and tell: 3 photos",b.filter(e=>e.img).length>=3]];
+const h1=document.createElement("h1");h1.textContent="My badges";
+badges.replaceChildren(h1,...list.map(([t,on])=>{const d=document.createElement("p");d.textContent=(on?"\u2605 ":"\u2606 ")+t+(on?"":" (locked)");d.style.opacity=on?1:.55;return d}))};
+const view=i=>{mains[0].hidden=work.hidden=i!==0;scrap.hidden=i!==1;badges.hidden=i!==2;document.getElementById("mini").hidden=i!==3;if(i===2)award();[...nav.children].forEach((b,j)=>{b.setAttribute("aria-pressed",j===i);b.style.opacity=j===i?1:.55})};
+const third=document.createElement("button");third.textContent="Badges";third.style.cssText=nav.children[0].style.cssText;nav.append(third);
+nav.children[1].textContent="Scrapbook";
+[...nav.children].forEach((b,i)=>{b.style.padding=".6rem .8rem";b.onclick=()=>view(i)});nav.style.gap=".4rem";const mb=document.createElement("button");mb.textContent="Mini challenge";mb.style.cssText=nav.children[0].style.cssText;nav.append(mb);
+[...nav.children].forEach((b,i)=>{b.style.order=i===0?0:i===3?1:2;b.style.padding=".5rem .6rem";b.style.fontSize=".9rem";b.onclick=()=>view(i)});nav.style.flexWrap="wrap";view(0);
+})();
+</script>
+<script>
+(()=>{
+const wrap=document.createElement("p");wrap.style.border="0";
+const label=document.createElement("label");label.textContent="Colour theme ";
+const s=document.createElement("select");s.style.font="inherit";
+[["Sage","#56684a"],["Dusty rose","#a45a6b"],["Ocean blue","#3b6691"],["Lavender","#76649b"],["Terracotta","#a95a3c"],["Charcoal","#55585e"]].forEach(([n,c])=>s.add(new Option(n,c)));
+const set=()=>document.documentElement.style.setProperty("--accent",s.value);
+try{s.value=localStorage.getItem("theme")||"#56684a"}catch(e){}
+s.onchange=()=>{set();try{localStorage.setItem("theme",s.value)}catch(e){}};
+const tabs=document.getElementById("tabs");tabs.style.cssText+=";justify-content:flex-start;padding:1rem 4rem 0 1rem";
+wrap.style.cssText="position:absolute;top:calc(env(safe-area-inset-top,0px) + 1.1rem);right:1rem;margin:0;padding:0;border:2px solid var(--line);width:2.2rem;height:2.2rem;border-radius:50%;background:var(--accent,#56684a)";
+s.setAttribute("aria-label","Colour theme");s.style.cssText="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px";
+wrap.append(s);tabs.after(wrap);set();
+})();
+</script>
+<script>
+(()=>{
+const work=document.getElementById("work"),week=Math.floor((Date.now()/864e5+3)/7);
+let n=week*7919;
+const pick=a=>{n=(n*48271)%2147483647;return a[n%a.length]};
+const text=["Style: "+pick(["modern farmhouse","Scandinavian cabin","English cottage","Japanese minimalist","industrial loft","beach house","art deco"]),"Colours: "+pick(["sage and cream","navy and mustard","black, green and orange","blush and grey","teal and wood"]),"Size: "+pick([60,75,90,105,120])+" m\u00b2","Must include: "+pick(["a reading nook","a fireplace","a window seat","a game corner","a breakfast bar"]),"Disadvantage: "+pick(["no hallways","only one bathroom","no rugs","no white furniture"])];
+const box=document.createElement("div");box.style.cssText="margin:2rem 0;padding:1rem;border:1px dashed var(--accent,#56684a);border-radius:1rem";
+const h=document.createElement("strong");h.textContent="This week's challenge";box.append(h);
+text.forEach(t=>{const d=document.createElement("div");d.textContent=t;box.append(d)});
+work.append(box);
+})();
+</script>
+</body>
+</html>
